@@ -10,6 +10,9 @@ CL_WEEK               = 2  # schedule mode status
 # Holding registers
 HR_MaxSPEED_MODE     = 1
 HR_SPEED_MODE        = 2
+HR_MinSPEED          = 3  # lowest percentage the fans may run at
+HR_MaxSPEED          = 4  # highest percentage the fans may run at
+HR_SuSPEED1          = 7  # supply %, speed 1; extract follows, then speeds 2-5
 HR_ManualSPEED       = 17
 HR_OPERATION_MODE    = 43
 HR_SetTEMP           = 44

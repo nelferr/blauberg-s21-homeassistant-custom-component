@@ -97,3 +97,8 @@ class ClimateDevice:
     bypass_status:           Optional[int] = None
     alarm_description:       Optional[str] = None
     filter_description:      Optional[str] = None
+
+    #: Fan percentage per speed and side, e.g. {"1_supply": 45, "1_extract": 30}
+    speed_presets:           dict[str, int] = field(default_factory=dict)
+    min_fan_percent:         int = 0
+    max_fan_percent:         int = 100

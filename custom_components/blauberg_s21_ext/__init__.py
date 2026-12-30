@@ -9,9 +9,11 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT, EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError
+from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import DOMAIN
+from .fireplace import FireplaceManager, get_store
 from .pybls21.client import S21Client
 from .pybls21.exceptions import UnsupportedDeviceException
 from .pybls21.models import ClimateDevice
@@ -59,11 +61,12 @@ class BlaubergS21Coordinator(DataUpdateCoordinator):
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=entry,
             name=f"{DOMAIN} {client.host}:{client.port}",
             update_interval=SCAN_INTERVAL,
         )
-        self.config_entry = entry
         self.client = client
+        self.fireplace = FireplaceManager(hass, entry, client)
         self._consecutive_failures = 0
 
     @property
@@ -75,7 +78,7 @@ class BlaubergS21Coordinator(DataUpdateCoordinator):
 
     async def _async_update_data(self) -> ClimateDevice:
         try:
-            device = await self.client.poll()
+            device = await self.fireplace.async_poll()
         except UnsupportedDeviceException as err:
             # Permanent condition. ConfigEntryError tells Home Assistant to stop
             # and show the problem, instead of retrying forever as it would for
@@ -143,6 +146,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # and async_shutdown is idempotent).
     entry.async_on_unload(coordinator.async_shutdown)
 
+    await coordinator.fireplace.async_load()
     await coordinator.async_config_entry_first_refresh()
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = BlaubergS21Data(
@@ -151,7 +155,26 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
+    # Wait for startup, so the notify entities exist if a reminder is overdue.
+    @callback
+    def _schedule_reminder(_hass: HomeAssistant) -> None:
+        coordinator.fireplace.async_schedule_reminder()
+
+    entry.async_on_unload(coordinator.fireplace.async_cancel_reminder)
+    entry.async_on_unload(async_at_started(hass, _schedule_reminder))
+    entry.async_on_unload(entry.add_update_listener(_async_options_updated))
+
     return True
+
+
+async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Apply changed reminder options."""
+    get_data(hass, entry).coordinator.fireplace.async_schedule_reminder()
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Delete the stored fan presets along with the config entry."""
+    await get_store(hass, entry.entry_id).async_remove()
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

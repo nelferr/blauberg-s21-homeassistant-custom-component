@@ -78,6 +78,14 @@ def _parse_days_hours_minutes(hours_minutes: int, days: int) -> int:
     return days * 1440 + hours * 60 + minutes
 
 
+def _preset_register(key: str) -> int:
+    """Holding register for a speed preset key such as "2_extract"."""
+    level, _, side = key.partition("_")
+    if level not in ("1", "2", "3", "4", "5") or side not in ("supply", "extract"):
+        raise ValueError(f"Unknown speed preset: {key}")
+    return HR_SuSPEED1 + 2 * (int(level) - 1) + (side == "extract")
+
+
 class S21Client:
     def __init__(self, host: str, port: int = 502):
         self.host = host
@@ -281,6 +289,13 @@ class S21Client:
             bypass_status=bypass_status,
             alarm_description=ALARM_STATES.get(alarm_state),
             filter_description=FILTER_STATES.get(filter_state),
+            speed_presets={
+                key: holding_registers[_preset_register(key)]
+                for level in range(1, max_fan_level + 1)
+                for key in (f"{level}_supply", f"{level}_extract")
+            },
+            min_fan_percent=holding_registers[HR_MinSPEED],
+            max_fan_percent=holding_registers[HR_MaxSPEED],
         )
 
         _LOGGER.debug("Poll successful: mode=%s, fan=%s, temp=%s, alarm=%s",
@@ -337,6 +352,26 @@ class S21Client:
     def _validate_manual_fan_speed_percent(speed_percent: int) -> None:
         if not isinstance(speed_percent, int) or not 0 <= speed_percent <= 100:
             raise ValueError(f"Manual fan speed percent must be between 0 and 100; got: {speed_percent}")
+
+    async def set_speed_presets(self, presets: dict[str, int]) -> None:
+        """Set fan percentages per speed and side, and confirm them."""
+        registers = {_preset_register(key): value for key, value in presets.items()}
+        for value in registers.values():
+            self._validate_manual_fan_speed_percent(value)
+        await self._do_with_connection(lambda: self._set_speed_presets(registers))
+
+    async def _set_speed_presets(self, registers: dict[int, int]) -> None:
+        # Only write what differs, to spare the controller's memory.
+        first, count = min(registers), max(registers) - min(registers) + 1
+        current = await self._read_holding_registers(first, count)
+        for address, value in registers.items():
+            if current[address - first] != value:
+                await self._write_register(address, value)
+        current = await self._read_holding_registers(first, count)
+        if any(current[a - first] != value for a, value in registers.items()):
+            raise ModbusCommunicationException(
+                "The unit did not keep the requested fan percentages"
+            )
 
     async def set_temperature(self, temp_celsius: int) -> None:
         self._validate_temperature(temp_celsius)

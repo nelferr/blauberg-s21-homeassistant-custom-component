@@ -11,13 +11,15 @@ from __future__ import annotations
 
 from homeassistant.components.number import NumberEntity, NumberMode
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import PERCENTAGE
+from homeassistant.const import PERCENTAGE, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import BlaubergS21Coordinator, get_data
 from .climate import FAN_CUSTOM
 from .entity import BlaubergS21Entity
+from .fireplace import FIREPLACE, NORMAL
+from .presets import SIDES, level_name
 
 
 async def async_setup_entry(
@@ -27,7 +29,57 @@ async def async_setup_entry(
 ) -> None:
     """Set up the Blauberg S21 manual fan speed control."""
     coordinator = get_data(hass, config_entry).coordinator
-    async_add_entities([BlaubergS21ManualFanSpeedNumber(coordinator)])
+    async_add_entities(
+        [
+            BlaubergS21ManualFanSpeedNumber(coordinator),
+            *(
+                BlaubergS21PresetNumber(coordinator, set_name, level, side)
+                for set_name in (NORMAL, FIREPLACE)
+                for level in range(1, coordinator.data.max_fan_level + 1)
+                for side in SIDES
+            ),
+        ]
+    )
+
+
+class BlaubergS21PresetNumber(BlaubergS21Entity, NumberEntity):
+    """Supply or extract percentage of one fan speed, normal or fireplace."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_native_step = 1
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_mode = NumberMode.SLIDER
+
+    def __init__(
+        self,
+        coordinator: BlaubergS21Coordinator,
+        set_name: str,
+        level: int,
+        side: str,
+    ) -> None:
+        super().__init__(coordinator, key=f"{set_name}_speed_{level}_{side}")
+        device = coordinator.data
+        self._set_name = set_name
+        self._key = f"{level}_{side}"
+        self._attr_translation_key = f"s21_{set_name}_{side}"
+        self._attr_translation_placeholders = {
+            "level": level_name(level, device.max_fan_level)
+        }
+        self._attr_icon = "mdi:fireplace" if set_name == FIREPLACE else "mdi:fan"
+        self._attr_native_min_value = device.min_fan_percent
+        self._attr_native_max_value = device.max_fan_percent
+
+    @property
+    def native_value(self) -> int | None:
+        return self.coordinator.fireplace.value(self._set_name, self._key)
+
+    async def async_set_native_value(self, value: float) -> None:
+        await self._async_call(
+            self.coordinator.fireplace.async_set_value,
+            self._set_name,
+            self._key,
+            round(value),
+        )
 
 
 class BlaubergS21ManualFanSpeedNumber(BlaubergS21Entity, NumberEntity):

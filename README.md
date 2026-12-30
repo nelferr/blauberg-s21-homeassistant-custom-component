@@ -1,43 +1,38 @@
-# Home Assistant - Blauberg S21 (Extended) - Custom Component
+# Blauberg S21 (Extended) for Home Assistant
 
-[![GitHub Release][releases-shield]][releases]
-[![License][license-shield]](LICENSE)
+Local control and monitoring of a Blauberg S21 ventilation unit over Modbus TCP.
 
-[![hacs][hacsbadge]][hacs]
-[![Project Maintenance][maintenance-shield]][user_profile]
-[![BuyMeCoffee][buymecoffeebadge]][buymecoffee]
+Fork of [marni-xyz's extended version](https://github.com/marni-xyz/homeassistant_blauberg_s21) of
+[jvitkauskas' original integration](https://github.com/jvitkauskas/homeassistant_blauberg_s21). It adds fireplace
+mode, separate supply and extract percentages for each fan speed, sensors, and more robust handling of the unit's
+single network connection. It keeps the `blauberg_s21_ext` domain, so it replaces the marni-xyz version.
 
-## Overview
+## Installation
 
-This custom component enables local control and monitoring of your Blauberg S21 HVAC system directly within Home Assistant.
+1. In HACS, add `https://github.com/nelferr/blauberg-s21-homeassistant-custom-component` as a custom repository of
+   type Integration, and download it.
+2. Restart Home Assistant.
+3. For a new setup, add **Blauberg S21 Extended** under **Settings > Devices & services**.
 
-It is an extended version of **[jvitkauskas' original development](https://github.com/jvitkauskas/homeassistant_blauberg_s21)**. Many thanks for laying the foundation!
+## Fan speeds and fireplace mode
 
-The major differences include:
-- Expanded attributes: All temperatures, scheduler status, alarm code
-- New control functions: Timer mode, boost mode, alarm reset, bypass/rotor mode
+Each fan speed has a supply (intake) and an extract percentage. The sliders are in the device's configuration
+section, once for normal use and once for fireplace mode.
 
+The **Fireplace mode** switch replaces the unit's percentages with the fireplace set, and turning it off restores the
+normal set. Low, medium and high, and automations that choose between them, keep working with the balance in use.
 
-## Installation and Configuration
+- The set in use follows the unit, so changes made in the vendor app are kept. The other set is stored in Home
+  Assistant.
+- Only percentages that differ are written, and each write is read back. If the unit cannot be reached halfway, the
+  switch's `confirmed` attribute is false and the change is retried at every poll.
+- The unit's own boost and fireplace modes have their own percentages, which this does not change.
+- Turn fireplace mode off before removing the integration, or the unit keeps the fireplace percentages.
+- A reminder is sent once if fireplace mode stays on for 6 hours. Choose the phones and the delay under the
+  integration's **Configure** button.
 
-As this integration is not part of Home Assistant Core, you have to download it first into your Home Assistant installation. 
-
-### Download via HACS
-Click the following button to open the download page for this integration in HACS:
-
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=marni-xyz&repository=homeassistant_blauberg_s21&category=integration)
-
-### Alternative manual installation
-1. Copy the `blauberg_s21_ext` folder (with all files) from this repository to the `custom_components` directory of your Home Assistant installation.
-2. Restart your HA instance.
-
-### Setup
-Configuration is done in the HA UI
-
-1. Navigate to "Configuration" → "Integrations" in the Home Assistant web interface.
-2. Click the + button (at the bottom right) and search for "Blauberg S21 (Extended)".
-3. After configuration, your device with a climate entity, some buttons and switches will appear in "Configuration" → "Integrations".
-
+> **Safety:** percentages are fan output, not measured airflow, and a kitchen hood or bathroom fan can still create
+> negative pressure. This is a convenience, not a safety device. Keep a working carbon monoxide alarm in the room.
 
 ## Report issues
 
@@ -49,30 +44,14 @@ Make sure to include debug logs. See https://www.home-assistant.io/integrations/
 logger:
   default: info
   logs:
-    custom_components.blauberg_21_ext: debug
+    custom_components.blauberg_s21_ext: debug
 ```
 
 ## Contributions are welcome!
 
 If you want to contribute to this please read the [Contribution guidelines](CONTRIBUTING.md)
 
+## Tests
 
-## Dependency
-
-This component is built on top of the [underlying pybls21 library](https://github.com/marni-xyz/pybls21)
-
----
-
-[buymecoffee]: https://www.buymeacoffee.com/marnixyz
-[buymecoffeebadge]: https://img.shields.io/badge/buy%20me%20a%20coffee-donate-yellow.svg?style=for-the-badge
-[commits-shield]: https://img.shields.io/github/commit-activity/y/marni-xyz/homeassistant_blauberg_s21.svg?style=for-the-badge
-[commits]: https://github.com/marni-xyz/homeassistant_blauberg_s21/commits/main
-[hacs]: https://hacs.xyz
-[hacsbadge]: https://img.shields.io/badge/HACS-Custom-orange.svg?style=for-the-badge
-[forum-shield]: https://img.shields.io/badge/community-forum-brightgreen.svg?style=for-the-badge
-[forum]: https://community.home-assistant.io/
-[license-shield]: https://img.shields.io/github/license/marni-xyz/homeassistant_blauberg_s21.svg?style=for-the-badge
-[maintenance-shield]: https://img.shields.io/badge/maintainer-%40marni-xyz.svg?style=for-the-badge
-[releases-shield]: https://img.shields.io/github/v/release/marni-xyz/homeassistant_blauberg_s21.svg?style=for-the-badge
-[releases]: https://github.com/marni-xyz/homeassistant_blauberg_s21/releases
-[user_profile]: https://github.com/marni-xyz
+The tests run Home Assistant against a simulated unit: `pip install pytest-homeassistant-custom-component
+"pymodbus>=3.6.0,<4.0"`, then `pytest`.

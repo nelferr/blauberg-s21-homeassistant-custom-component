@@ -1,14 +1,20 @@
 {
   "domain": "blauberg_s21_ext",
   "name": "Blauberg S21 Extended",
-  "codeowners": ["@marni-xyz"],
+  "codeowners": [
+    "@nelferr"
+  ],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/marni-xyz/homeassistant_blauberg_s21",
+  "documentation": "https://github.com/nelferr/blauberg-s21-homeassistant-custom-component",
   "integration_type": "device",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/marni-xyz/homeassistant_blauberg_s21/issues",
-  "loggers": ["custom_components.blauberg_s21_ext"],
-  "requirements": ["pymodbus>=3.6.0,<4.0"],
-  "version": "4.7.0"
+  "issue_tracker": "https://github.com/nelferr/blauberg-s21-homeassistant-custom-component/issues",
+  "loggers": [
+    "custom_components.blauberg_s21_ext"
+  ],
+  "requirements": [
+    "pymodbus>=3.6.0,<4.0"
+  ],
+  "version": "5.1.0"
 }

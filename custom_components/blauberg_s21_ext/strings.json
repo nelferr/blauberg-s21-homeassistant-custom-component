@@ -59,6 +59,18 @@
     "number": {
       "s21manualfanspeed": {
         "name": "Manual fan speed"
+      },
+      "s21_normal_supply": {
+        "name": "{level} speed supply"
+      },
+      "s21_normal_extract": {
+        "name": "{level} speed extract"
+      },
+      "s21_fireplace_supply": {
+        "name": "Fireplace {level} speed supply"
+      },
+      "s21_fireplace_extract": {
+        "name": "Fireplace {level} speed extract"
       }
     },
     "select": {
@@ -144,6 +156,9 @@
       },
       "blauberg_s21_schedule_mode_switch": {
         "name": "Schedule mode"
+      },
+      "s21_fireplace_mode": {
+        "name": "Fireplace mode"
       }
     }
   },
@@ -155,6 +170,21 @@
     "reset_alarm": {
       "name": "Reset alarm",
       "description": "Resets the current alarm state."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Fireplace mode reminder",
+        "data": {
+          "reminder_targets": "Notify",
+          "reminder_hours": "Remind after"
+        },
+        "data_description": {
+          "reminder_targets": "Phones to notify. Without any, the reminder appears in Home Assistant's notifications.",
+          "reminder_hours": "Hours that fireplace mode can stay on before the reminder. 0 turns the reminder off."
+        }
+      }
     }
   }
 }

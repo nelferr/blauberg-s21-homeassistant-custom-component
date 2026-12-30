@@ -6,16 +6,41 @@ from typing import Any
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, CONF_PORT
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import selector
 
-from .const import DOMAIN
+from .const import (
+    CONF_REMINDER_HOURS,
+    CONF_REMINDER_TARGETS,
+    DEFAULT_REMINDER_HOURS,
+    DOMAIN,
+)
 from .pybls21.client import S21Client
 from .pybls21.exceptions import UnsupportedDeviceException
 
 STEP_USER_DATA_SCHEMA = vol.Schema(
     {vol.Required(CONF_HOST): str, vol.Required(CONF_PORT, default=502): int}
+)
+
+OPTIONS_SCHEMA = vol.Schema(
+    {
+        vol.Optional(CONF_REMINDER_TARGETS): selector.EntitySelector(
+            selector.EntitySelectorConfig(domain="notify", multiple=True)
+        ),
+        vol.Required(
+            CONF_REMINDER_HOURS, default=DEFAULT_REMINDER_HOURS
+        ): selector.NumberSelector(
+            selector.NumberSelectorConfig(
+                min=0,
+                max=48,
+                step=1,
+                unit_of_measurement="h",
+                mode=selector.NumberSelectorMode.BOX,
+            )
+        ),
+    }
 )
 
 
@@ -59,6 +84,14 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
     MINOR_VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(
+        config_entry: config_entries.ConfigEntry,
+    ) -> OptionsFlow:
+        """Return the options flow."""
+        return OptionsFlow()
 
     async def _async_validate(
         self, user_input: dict[str, Any]
@@ -129,6 +162,23 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 STEP_USER_DATA_SCHEMA, user_input
             ),
             errors=errors,
+        )
+
+
+class OptionsFlow(config_entries.OptionsFlow):
+    """Options for the fireplace mode reminder."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Show and save the reminder options."""
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=self.add_suggested_values_to_schema(
+                OPTIONS_SCHEMA, self.config_entry.options
+            ),
         )
 
 

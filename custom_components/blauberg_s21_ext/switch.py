@@ -21,11 +21,45 @@ async def async_setup_entry(
     coordinator = get_data(hass, config_entry).coordinator
     async_add_entities(
         [
+            BlaubergS21FireplaceSwitch(coordinator),
             BlaubergS21BoostSwitch(coordinator),
             BlaubergS21TimerSwitch(coordinator),
             BlaubergS21ScheduleModeSwitch(coordinator),
         ]
     )
+
+
+class BlaubergS21FireplaceSwitch(BlaubergS21Entity, SwitchEntity):
+    """Fireplace mode: swaps the fan percentages of every speed."""
+
+    _attr_icon = "mdi:fireplace"
+    _attr_translation_key = "s21_fireplace_mode"
+
+    def __init__(self, coordinator: BlaubergS21Coordinator) -> None:
+        super().__init__(coordinator, key="fireplace_mode")
+
+    @property
+    def is_on(self) -> bool:
+        return self.coordinator.fireplace.active
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Tell whether the unit has confirmed the percentages."""
+        fireplace = self.coordinator.fireplace
+        return {"confirmed": not fireplace.pending, "on_since": fireplace.since}
+
+    async def _async_set(self, active: bool) -> None:
+        try:
+            await self._async_call(self.coordinator.fireplace.async_set_active, active)
+        finally:
+            # On failure the change stays queued; show that.
+            self.coordinator.async_update_listeners()
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self._async_set(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self._async_set(False)
 
 
 class BlaubergS21BoostSwitch(BlaubergS21Entity, SwitchEntity):
