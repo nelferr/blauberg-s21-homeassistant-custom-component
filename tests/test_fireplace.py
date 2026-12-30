@@ -250,3 +250,27 @@ async def test_removal_deletes_stored_presets(hass, unit, hass_storage):
     assert f"{DOMAIN}.{entry.entry_id}" in hass_storage
     await hass.config_entries.async_remove(entry.entry_id)
     assert f"{DOMAIN}.{entry.entry_id}" not in hass_storage
+
+
+async def test_climate_temperatures(hass, unit):
+    from custom_components.blauberg_s21_ext.climate import BlS21ClimateEntity
+
+    unit.inputs[2] = 211
+    await setup(hass, unit)
+    attributes = hass.states.get(eid_climate(hass)).attributes
+    assert attributes["current_temperature"] == 21  # shown in whole degrees
+    assert attributes["temperature"] == 24
+    await hass.services.async_call(
+        "climate",
+        "set_temperature",
+        {"entity_id": eid_climate(hass), "temperature": 22},
+        blocking=True,
+    )
+    assert unit.holding[44] == 22
+    assert hass.states.get(eid_climate(hass)).attributes["temperature"] == 22
+    # Home Assistant drops these names in 2027.11.
+    assert not vars(BlS21ClimateEntity).keys() & {
+        "_attr_temperature_unit",
+        "current_temperature",
+        "target_temperature",
+    }

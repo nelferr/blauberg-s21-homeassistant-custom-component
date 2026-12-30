@@ -103,7 +103,7 @@ class BlS21ClimateEntity(BlaubergS21Entity, ClimateEntity):
 
     _attr_name = None
     _attr_translation_key = "s21climate"
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_supported_features = (
         ClimateEntityFeature.TARGET_TEMPERATURE
         | ClimateEntityFeature.FAN_MODE
@@ -121,11 +121,11 @@ class BlS21ClimateEntity(BlaubergS21Entity, ClimateEntity):
         return 1.0
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         return self.device.current_temperature if self.device else None
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         return self.device.target_temperature if self.device else None
 
     @property

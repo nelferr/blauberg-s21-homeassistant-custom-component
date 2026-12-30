@@ -9,6 +9,8 @@ single network connection. It keeps the `blauberg_s21_ext` domain, so it replace
 
 ## Installation
 
+Requires Home Assistant 2026.11 or newer.
+
 1. In HACS, add `https://github.com/nelferr/blauberg-s21-homeassistant-custom-component` as a custom repository of
    type Integration, and download it.
 2. Restart Home Assistant.
@@ -53,5 +55,5 @@ If you want to contribute to this please read the [Contribution guidelines](CONT
 
 ## Tests
 
-The tests run Home Assistant against a simulated unit: `pip install pytest-homeassistant-custom-component
+The tests run Home Assistant against a simulated unit, and need 2026.11 or newer too: `pip install pytest-homeassistant-custom-component
 "pymodbus>=3.6.0,<4.0"`, then `pytest`.
