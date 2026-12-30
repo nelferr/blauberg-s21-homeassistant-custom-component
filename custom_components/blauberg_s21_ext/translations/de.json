@@ -1,7 +1,9 @@
 {
     "config": {
         "abort": {
-            "already_configured": "Gerät ist bereits konfiguriert"
+            "already_configured": "Gerät ist bereits konfiguriert",
+            "reconfigure_successful": "Neukonfiguration war erfolgreich",
+            "wrong_device": "Dies ist ein anderes Blauberg S21 als das bereits konfigurierte."
         },
         "error": {
             "cannot_connect": "Verbindung fehlgeschlagen",
@@ -14,10 +16,35 @@
                     "host": "Host",
                     "port": "Port"
                 }
+            },
+            "reconfigure": {
+                "data": {
+                    "host": "Host",
+                    "port": "Port"
+                }
             }
         }
     },
     "entity": {
+        "binary_sensor": {
+            "s21_alarm": {
+                "name": "Alarm"
+            },
+            "s21_bypass_open": {
+                "name": "Bypass offen"
+            },
+            "s21_filter": {
+                "name": "Filter"
+            }
+        },
+        "button": {
+            "blauberg_s21_reset_filter": {
+                "name": "Filter-Timer zurücksetzen"
+            },
+            "blauberg_s21_reset_alarm": {
+                "name": "Alarm-Status zurücksetzen"
+            }
+        },
         "climate": {
             "s21climate": {
                 "state_attributes": {
@@ -29,34 +56,105 @@
                 }
             }
         },
-        "button": {
-            "blauberg_s21_reset_filter": {
-                "name": "Filter Timer zurücksetzen"
-            },
-            "blauberg_s21_reset_alarm": {
-                "name": "Alarm-Status zurücksetzen"
-            }
-        },
-        "switch": {
-            "blauberg_s21_boost_switch": {
-                "name": "Boost Modus-Schalter"
-            },
-            "blauberg_s21_timer_switch": {
-                "name": "Timer Modus-Schalter"
-            },
-            "blauberg_s21_schedule_mode_switch": {
-                "name": "Schedule Modus-Schalter"
+        "number": {
+            "s21manualfanspeed": {
+                "name": "Manuelle Lüftergeschwindigkeit"
             }
         },
         "select": {
             "blauberg_s21_bypass_mode": {
-                "name": "Bypass Modus-Auswahl",
+                "name": "Bypass-Modus",
                 "state": {
                     "close": "Bypass geschlossen / Rotor gestartet",
-                    "open":  "Bypass offen / Rotor gestoppt",
-                    "auto":  "Automatik Modus"
+                    "open": "Bypass offen / Rotor gestoppt",
+                    "auto": "Automatik-Modus"
                 }
             }
+        },
+        "sensor": {
+            "s21_alarm_state": {
+                "name": "Alarmzustand",
+                "state": {
+                    "none": "Keiner",
+                    "alarm": "Alarm",
+                    "warning": "Warnung"
+                }
+            },
+            "s21_extract_airflow": {
+                "name": "Abluftvolumenstrom"
+            },
+            "s21_extract_fan_output": {
+                "name": "Abluftventilator-Leistung"
+            },
+            "s21_extract_fan_speed": {
+                "name": "Abluftventilator-Drehzahl"
+            },
+            "s21_extract_outlet_temperature": {
+                "name": "Fortlufttemperatur"
+            },
+            "s21_extract_pressure": {
+                "name": "Abluftdruck"
+            },
+            "s21_extract_temperature": {
+                "name": "Ablufttemperatur"
+            },
+            "s21_filter_countdown": {
+                "name": "Restlaufzeit Filter"
+            },
+            "s21_filter_state": {
+                "name": "Filterzustand",
+                "state": {
+                    "clean": "Sauber",
+                    "supply_clogged": "Zuluftfilter verschmutzt",
+                    "extract_clogged": "Abluftfilter verschmutzt",
+                    "both_clogged": "Beide Filter verschmutzt oder Wechsel fällig"
+                }
+            },
+            "s21_humidity": {
+                "name": "Luftfeuchtigkeit"
+            },
+            "s21_supply_airflow": {
+                "name": "Zuluftvolumenstrom"
+            },
+            "s21_supply_fan_output": {
+                "name": "Zuluftventilator-Leistung"
+            },
+            "s21_supply_fan_speed": {
+                "name": "Zuluftventilator-Drehzahl"
+            },
+            "s21_supply_outdoor_temperature": {
+                "name": "Außenlufttemperatur"
+            },
+            "s21_supply_pressure": {
+                "name": "Zuluftdruck"
+            },
+            "s21_supply_temperature": {
+                "name": "Zulufttemperatur"
+            },
+            "s21_total_working_time": {
+                "name": "Gesamtbetriebszeit"
+            }
+        },
+        "switch": {
+            "blauberg_s21_boost_switch": {
+                "name": "Boost-Modus"
+            },
+            "blauberg_s21_timer_switch": {
+                "name": "Timer-Modus"
+            },
+            "blauberg_s21_schedule_mode_switch": {
+                "name": "Zeitplan-Modus"
+            }
+        }
+    },
+    "services": {
+        "reset_filter_change_timer": {
+            "name": "Timer für Filterwechsel zurücksetzen",
+            "description": "Setzt den Countdown-Timer für den Filterwechsel zurück."
+        },
+        "reset_alarm": {
+            "name": "Alarm zurücksetzen",
+            "description": "Setzt den aktuellen Alarmzustand zurück."
         }
     }
 }

@@ -1,7 +1,9 @@
 {
     "config": {
         "abort": {
-            "already_configured": "Įrenginys jau sukonfigūruotas"
+            "already_configured": "Įrenginys jau sukonfigūruotas",
+            "reconfigure_successful": "Perkonfigūravimas sėkmingas",
+            "wrong_device": "Tai kitas Blauberg S21 nei jau sukonfigūruotas."
         },
         "error": {
             "cannot_connect": "Nepavyko prisijungti",
@@ -14,10 +16,35 @@
                     "host": "Adresas",
                     "port": "Prievadas"
                 }
+            },
+            "reconfigure": {
+                "data": {
+                    "host": "Adresas",
+                    "port": "Prievadas"
+                }
             }
         }
     },
     "entity": {
+        "binary_sensor": {
+            "s21_alarm": {
+                "name": "Avarija"
+            },
+            "s21_bypass_open": {
+                "name": "Apylanka atidaryta"
+            },
+            "s21_filter": {
+                "name": "Filtras"
+            }
+        },
+        "button": {
+            "blauberg_s21_reset_filter": {
+                "name": "Atstatyti filtro laikmatį"
+            },
+            "blauberg_s21_reset_alarm": {
+                "name": "Atstatyti avarijos būseną"
+            }
+        },
         "climate": {
             "s21climate": {
                 "state_attributes": {
@@ -31,6 +58,106 @@
                     }
                 }
             }
+        },
+        "number": {
+            "s21manualfanspeed": {
+                "name": "Rankinis ventiliatoriaus greitis"
+            }
+        },
+        "select": {
+            "blauberg_s21_bypass_mode": {
+                "name": "Apylankos režimas",
+                "state": {
+                    "close": "Apylanka uždaryta / rotorius paleistas",
+                    "open": "Apylanka atidaryta / rotorius sustabdytas",
+                    "auto": "Automatinis režimas"
+                }
+            }
+        },
+        "sensor": {
+            "s21_alarm_state": {
+                "name": "Avarijos būsena",
+                "state": {
+                    "none": "Nėra",
+                    "alarm": "Avarija",
+                    "warning": "Įspėjimas"
+                }
+            },
+            "s21_extract_airflow": {
+                "name": "Ištraukiamo oro debitas"
+            },
+            "s21_extract_fan_output": {
+                "name": "Ištraukiamo oro ventiliatoriaus našumas"
+            },
+            "s21_extract_fan_speed": {
+                "name": "Ištraukiamo oro ventiliatoriaus greitis"
+            },
+            "s21_extract_outlet_temperature": {
+                "name": "Išmetamo oro temperatūra"
+            },
+            "s21_extract_pressure": {
+                "name": "Ištraukiamo oro slėgis"
+            },
+            "s21_extract_temperature": {
+                "name": "Ištraukiamo oro temperatūra"
+            },
+            "s21_filter_countdown": {
+                "name": "Filtro likęs laikas"
+            },
+            "s21_filter_state": {
+                "name": "Filtro būsena",
+                "state": {
+                    "clean": "Sausas",
+                    "supply_clogged": "Užsiteršęs tiekimo filtras",
+                    "extract_clogged": "Užsiteršęs ištraukimo filtras",
+                    "both_clogged": "Užsiteršę abu filtrai arba laikas keisti"
+                }
+            },
+            "s21_humidity": {
+                "name": "Oro drėgnumas"
+            },
+            "s21_supply_airflow": {
+                "name": "Tiekiamo oro debitas"
+            },
+            "s21_supply_fan_output": {
+                "name": "Tiekiamo oro ventiliatoriaus našumas"
+            },
+            "s21_supply_fan_speed": {
+                "name": "Tiekiamo oro ventiliatoriaus greitis"
+            },
+            "s21_supply_outdoor_temperature": {
+                "name": "Lauko oro temperatūra"
+            },
+            "s21_supply_pressure": {
+                "name": "Tiekiamo oro slėgis"
+            },
+            "s21_supply_temperature": {
+                "name": "Tiekiamo oro temperatūra"
+            },
+            "s21_total_working_time": {
+                "name": "Bendras darbo laikas"
+            }
+        },
+        "switch": {
+            "blauberg_s21_boost_switch": {
+                "name": "Intensyvus režimas"
+            },
+            "blauberg_s21_timer_switch": {
+                "name": "Laikmačio režimas"
+            },
+            "blauberg_s21_schedule_mode_switch": {
+                "name": "Grafiko režimas"
+            }
+        }
+    },
+    "services": {
+        "reset_filter_change_timer": {
+            "name": "Atstatyti filtro keitimo laikmatį",
+            "description": "Atstato filtro keitimo atbulinį laikmatį."
+        },
+        "reset_alarm": {
+            "name": "Atstatyti avariją",
+            "description": "Atstato dabartinę avarijos būseną."
         }
     }
 }

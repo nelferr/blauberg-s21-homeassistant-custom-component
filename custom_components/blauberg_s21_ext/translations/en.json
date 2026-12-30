@@ -1,7 +1,9 @@
 {
     "config": {
         "abort": {
-            "already_configured": "Device is already configured"
+            "already_configured": "Device is already configured",
+            "reconfigure_successful": "Reconfiguration was successful",
+            "wrong_device": "This is a different Blauberg S21 than the one already configured."
         },
         "error": {
             "cannot_connect": "Failed to connect",
@@ -14,10 +16,35 @@
                     "host": "Host",
                     "port": "Port"
                 }
+            },
+            "reconfigure": {
+                "data": {
+                    "host": "Host",
+                    "port": "Port"
+                }
             }
         }
     },
     "entity": {
+        "binary_sensor": {
+            "s21_alarm": {
+                "name": "Alarm"
+            },
+            "s21_bypass_open": {
+                "name": "Bypass open"
+            },
+            "s21_filter": {
+                "name": "Filter"
+            }
+        },
+        "button": {
+            "blauberg_s21_reset_filter": {
+                "name": "Reset filter timer"
+            },
+            "blauberg_s21_reset_alarm": {
+                "name": "Reset alarm state"
+            }
+        },
         "climate": {
             "s21climate": {
                 "state_attributes": {
@@ -29,34 +56,105 @@
                 }
             }
         },
-        "button": {
-            "blauberg_s21_reset_filter": {
-                "name": "Reset filter timer"
-            },
-            "blauberg_s21_reset_alarm": {
-                "name": "Reset alarm state"
-            }
-        },
-        "switch": {
-            "blauberg_s21_boost_switch": {
-                "name": "Boost Mode-Switch"
-            },
-            "blauberg_s21_timer_switch": {
-                "name": "Timer Mode-Switch"
-            },
-            "blauberg_s21_schedule_mode_switch": {
-                "name": "Schedule Mode-Switch"
+        "number": {
+            "s21manualfanspeed": {
+                "name": "Manual fan speed"
             }
         },
         "select": {
             "blauberg_s21_bypass_mode": {
-                "name": "Bypass Mode-Selection",
+                "name": "Bypass mode",
                 "state": {
                     "close": "Bypass closed / rotor started",
                     "open": "Bypass opened / rotor stopped",
                     "auto": "Automatic mode"
                 }
             }
+        },
+        "sensor": {
+            "s21_alarm_state": {
+                "name": "Alarm state",
+                "state": {
+                    "none": "None",
+                    "alarm": "Alarm",
+                    "warning": "Warning"
+                }
+            },
+            "s21_extract_airflow": {
+                "name": "Extract airflow"
+            },
+            "s21_extract_fan_output": {
+                "name": "Extract fan output"
+            },
+            "s21_extract_fan_speed": {
+                "name": "Extract fan speed"
+            },
+            "s21_extract_outlet_temperature": {
+                "name": "Extract outlet temperature"
+            },
+            "s21_extract_pressure": {
+                "name": "Extract air pressure"
+            },
+            "s21_extract_temperature": {
+                "name": "Extract temperature"
+            },
+            "s21_filter_countdown": {
+                "name": "Filter time remaining"
+            },
+            "s21_filter_state": {
+                "name": "Filter state",
+                "state": {
+                    "clean": "Clean",
+                    "supply_clogged": "Supply filter clogged",
+                    "extract_clogged": "Extract filter clogged",
+                    "both_clogged": "Both filters clogged or replacement due"
+                }
+            },
+            "s21_humidity": {
+                "name": "Humidity"
+            },
+            "s21_supply_airflow": {
+                "name": "Supply airflow"
+            },
+            "s21_supply_fan_output": {
+                "name": "Supply fan output"
+            },
+            "s21_supply_fan_speed": {
+                "name": "Supply fan speed"
+            },
+            "s21_supply_outdoor_temperature": {
+                "name": "Supply outdoor temperature"
+            },
+            "s21_supply_pressure": {
+                "name": "Supply air pressure"
+            },
+            "s21_supply_temperature": {
+                "name": "Supply temperature"
+            },
+            "s21_total_working_time": {
+                "name": "Total working time"
+            }
+        },
+        "switch": {
+            "blauberg_s21_boost_switch": {
+                "name": "Boost mode"
+            },
+            "blauberg_s21_timer_switch": {
+                "name": "Timer mode"
+            },
+            "blauberg_s21_schedule_mode_switch": {
+                "name": "Schedule mode"
+            }
+        }
+    },
+    "services": {
+        "reset_filter_change_timer": {
+            "name": "Reset timer for filter change",
+            "description": "Resets the countdown timer for filter replacement."
+        },
+        "reset_alarm": {
+            "name": "Reset alarm",
+            "description": "Resets the current alarm state."
         }
     }
 }
